@@ -2090,7 +2090,7 @@
                             <cite>— Chapter 1, "All About Goths"</cite>
                         </div>
 
-                        <p>"The elephants that Hannibal had brought over the Alps did not startle the Romans so much as did the giant horses of the Goths." The "Boy Giant" is rooted in ethnographic observation before it becomes symbol.</p>
+                        <p id="gothic-horses">"The elephants that Hannibal had brought over the Alps did not startle the Romans so much as did the giant horses of the Goths." The "Boy Giant" is rooted in ethnographic observation before it becomes symbol.</p>
 
                         <h4>Boyhood and Gianthood</h4>
                         <p>The compound yokes opposites. A giant is excessive, threatening; a boy is incomplete, sympathetic. Rome falls in Alaric's "moment of weakness" because the Boy never fully became the Giant. He orders the churches spared. He negotiates when he could conquer. He dies at thirty-four, his great project incomplete.</p>
@@ -3320,18 +3320,25 @@
         // Handle direct URL hash navigation (for standalone use)
         function navigateToHash() {
             const hash = window.location.hash.slice(1) || 'introduction';
-            const link = document.querySelector(`nav a[data-section="${hash}"]`);
+            const target = document.getElementById(hash);
+            const panel = target?.closest('.section-panel');
+            const link = Array.from(navLinks).find(item => item.dataset.section === panel?.id);
             if (link) {
                 navLinks.forEach(l => l.classList.remove('active'));
                 link.classList.add('active');
                 sections.forEach(s => s.classList.remove('active'));
-                document.getElementById(hash).classList.add('active');
+                panel.classList.add('active');
+                if (target !== panel) {
+                    target.closest('.card')?.classList.add('expanded');
+                    target.style.scrollMarginTop = (link.closest('nav').offsetHeight + 12) + 'px';
+                    target.scrollIntoView();
+                }
             }
         }
         
         try {
             window.addEventListener('hashchange', navigateToHash);
-            navigateToHash();
+            document.addEventListener('DOMContentLoaded', navigateToHash);
         } catch(e) {
             // Hash navigation not available in iframe context
         }
@@ -3629,7 +3636,7 @@
                     { title: "The Fragility of Order", description: "How easily the Roman Thing could break; how hard both Alaric and Stilicho worked to save it" }
                 ],
                 characters: ["Alaric", "Stilicho", "Eutropius", "Gainas", "Arcadius"],
-                sources: "Gibbon for late Roman decline; Zosimus for Eastern political chaos."
+                sources: "Gibbon for late Roman decline; Zosimus for Eastern political chaos. Jon Nelson examines Barry Baldwin’s objections to this chapter’s account of Roman origins, the grain dole, street lighting, and pet dogs in “<a href=\"https://www.arriveateasterwine.com/post/just-one-barry#viewer-bwf\" style=\"color: #43777B; text-decoration: none;\">Just One, Barry</a>.”"
             },
             { 
                 num: "13", 
@@ -3810,6 +3817,7 @@
         chapters.forEach(ch => {
             const card = document.createElement('div');
             card.className = 'card chapter-card';
+            card.id = 'chapter-' + ch.num.toLowerCase().replace(/\s+/g, '-');
             
             // Build quotes HTML if present
             let quotesHtml = '';
