@@ -3331,9 +3331,18 @@
                 if (target !== panel) {
                     target.closest('.card')?.classList.add('expanded');
                     requestAnimationFrame(() => {
-                        const top = window.scrollY + target.getBoundingClientRect().top;
-                        const menuHeight = link.closest('nav').getBoundingClientRect().height;
-                        window.scrollTo({top: top - menuHeight - 20, behavior: 'instant'});
+                        const menu = link.closest('nav');
+                        function alignPassage() {
+                            const top = window.scrollY + target.getBoundingClientRect().top;
+                            window.scrollTo({top: top - menu.offsetHeight - 20, behavior: 'instant'});
+                        }
+                        alignPassage();
+                        document.fonts.ready.then(() => {
+                            const distance = target.getBoundingClientRect().top - menu.offsetHeight;
+                            if (location.hash === '#' + hash && panel.classList.contains('active') && Math.abs(distance) < window.innerHeight / 2) {
+                                alignPassage();
+                            }
+                        });
                     });
                 }
             }
