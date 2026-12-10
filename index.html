@@ -3330,8 +3330,11 @@
                 panel.classList.add('active');
                 if (target !== panel) {
                     target.closest('.card')?.classList.add('expanded');
-                    target.style.scrollMarginTop = (link.closest('nav').offsetHeight + 12) + 'px';
-                    target.scrollIntoView();
+                    requestAnimationFrame(() => {
+                        const top = window.scrollY + target.getBoundingClientRect().top;
+                        const menuHeight = link.closest('nav').getBoundingClientRect().height;
+                        window.scrollTo({top: top - menuHeight - 20, behavior: 'instant'});
+                    });
                 }
             }
         }
